@@ -67,6 +67,40 @@ def read_sources(path: Path) -> list[str]:
     return [line for line in lines if line and not line.startswith("#")]
 
 
+_CACHE_UNSAFE_CHARS = str.maketrans({"/": "_", "\\": "_", ":": "_"})
+
+
+def cached_video_path(cache_dir: Path, source_id: str) -> Path:
+    """Deterministic path under the shared cache for a given source_id."""
+    return cache_dir / f"{source_id.translate(_CACHE_UNSAFE_CHARS)}.mp4"
+
+
+def find_cached_video(cache_dir: Path, source_id: str) -> Path | None:
+    """Return the cached file for source_id if it exists, else None."""
+    path = cached_video_path(cache_dir, source_id)
+    return path if path.exists() else None
+
+
+def download_to_cache(url: str, cache_dir: Path, source_id: str) -> Path:
+    """Download a video into the shared cache under a deterministic name.
+
+    Returns the cached path. No-op if the cache already has this source_id.
+    """
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    target = cached_video_path(cache_dir, source_id)
+    if target.exists():
+        return target
+    tmp_dir = cache_dir / ".partial"
+    tmp_dir.mkdir(parents=True, exist_ok=True)
+    downloaded = download_source_video(url, tmp_dir)
+    downloaded.rename(target)
+    try:
+        tmp_dir.rmdir()
+    except OSError:
+        pass
+    return target
+
+
 def download_source_video(url: str, output_dir: Path) -> Path:
     """Download a video from any yt-dlp supported URL."""
     output_dir.mkdir(parents=True, exist_ok=True)

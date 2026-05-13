@@ -10,6 +10,7 @@ from .youtube import (
     create_clip,
     download_source_video,
     extract_first_frame,
+    find_cached_video,
     probe_video,
     read_sources,
 )
@@ -21,6 +22,8 @@ class SourceProvider(Protocol):
     def source_video_id(self, url: str) -> str: ...
 
     def download(self, url: str, output_dir: Path) -> Path: ...
+
+    def lookup_cached(self, cache_dir: Path, source_id: str) -> Path | None: ...
 
     def probe(self, path: Path) -> dict[str, Any]: ...
 
@@ -54,6 +57,9 @@ class GenericSourceProvider:
 
     def download(self, url: str, output_dir: Path) -> Path:
         return download_source_video(url, output_dir)
+
+    def lookup_cached(self, cache_dir: Path, source_id: str) -> Path | None:
+        return find_cached_video(cache_dir, source_id)
 
     def probe(self, path: Path) -> dict[str, Any]:
         return probe_video(path)

@@ -34,6 +34,17 @@ class Settings(BaseSettings):
 
     sources_file: Path = Field(default=Path("sources.txt"), alias="NEXIS_SOURCES_FILE")
     workdir: Path = Field(default=Path(".nexis"), alias="NEXIS_WORKDIR")
+    # Shared cache of pre-downloaded source videos. The miner pipeline only
+    # processes URLs whose video is already present here; populate it with
+    # `python download_sources.py` (or your own cron) before mining.
+    cache_dir: Path = Field(default=Path(".nexis/cache"), alias="NEXIS_CACHE_DIR")
+    # Append-only log of URLs whose video has been fully consumed (every
+    # segment emitted to a dataset). The miner deletes the cached file and
+    # records the URL here; fetch_sources.py / download_sources.py skip URLs
+    # listed in this file to prevent re-downloading exhausted sources.
+    processed_sources_file: Path = Field(
+        default=Path("processed_sources.txt"), alias="NEXIS_PROCESSED_SOURCES_FILE"
+    )
     block_poll_sec: float = Field(default=6.0, alias="NEXIS_BLOCK_POLL_SEC")
 
     miner_loop_sleep_sec: float = Field(default=60.0, alias="NEXIS_MINER_LOOP_SLEEP_SEC")

@@ -265,7 +265,12 @@ def mine(
             "miners will produce empty captions and trainer will fall back to "
             "NEXIS_TRAINER_DEFAULT_PROMPT for every clip"
         )
-    pipeline = MinerPipeline(store=store, captioner=captioner)
+    pipeline = MinerPipeline(
+        store=store,
+        captioner=captioner,
+        cache_dir=settings.cache_dir,
+        processed_sources_file=settings.processed_sources_file,
+    )
     try:
         asyncio.run(
             _run_miner_loop(

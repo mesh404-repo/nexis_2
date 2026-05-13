@@ -34,6 +34,10 @@ dependencies = [
 dev = [
   "pytest>=8.0.0",
 ]
+# Only needed by fetch_sources.py (Brightdata YouTube discovery).
+fetch = [
+  "requests>=2.31.0",
+]
 
 [project.scripts]
 nexis = "nexis.cli:main"
